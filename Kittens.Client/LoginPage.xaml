@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Kittens.Client.LoginPage"
+             Title="Взрывные котята — вход"
+             BackgroundColor="#1B1B2F">
+
+    <VerticalStackLayout Padding="30" Spacing="15"
+                         VerticalOptions="Center" MaximumWidthRequest="420">
+
+        <Label Text="💥 ВЗРЫВНЫЕ КОТЯТА 💥"
+               FontSize="28" FontAttributes="Bold"
+               TextColor="#FF6B6B" HorizontalOptions="Center"/>
+
+        <Label Text="Рецепты котострофы: сетевая партия на четверых"
+               FontSize="14" TextColor="#AAAAAA" HorizontalOptions="Center"/>
+
+        <Entry x:Name="NickEntry" Placeholder="Никнейм"
+               TextColor="White" PlaceholderColor="#888888"
+               BackgroundColor="#252542"/>
+
+        <Entry x:Name="EmailEntry" Placeholder="Почта"
+               Keyboard="Email"
+               TextColor="White" PlaceholderColor="#888888"
+               BackgroundColor="#252542"/>
+
+        <Entry x:Name="HostEntry" Placeholder="Адрес сервера"
+               Text="127.0.0.1"
+               TextColor="White" PlaceholderColor="#888888"
+               BackgroundColor="#252542"/>
+
+        <Entry x:Name="PortEntry" Placeholder="Порт"
+               Text="5000" Keyboard="Numeric"
+               TextColor="White" PlaceholderColor="#888888"
+               BackgroundColor="#252542"/>
+
+        <Button x:Name="ConnectButton" Text="Подключиться"
+                BackgroundColor="#FF6B6B" TextColor="White"
+                Clicked="OnConnectClicked"/>
+
+        <ActivityIndicator x:Name="BusyIndicator" IsVisible="False" IsRunning="False"
+                           Color="#FF6B6B"/>
+    </VerticalStackLayout>
+</ContentPage>

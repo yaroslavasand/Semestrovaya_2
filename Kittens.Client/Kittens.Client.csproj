@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Клиент собирается под Windows (WinUI 3). .NET 9 -->
+		<TargetFrameworks>net9.0-windows10.0.19041.0</TargetFrameworks>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Kittens.Client</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<ApplicationTitle>Взрывные котята</ApplicationTitle>
+		<ApplicationId>com.coursework.kittens</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+
+		<!-- Запуск без MSIX-упаковки: не нужны сертификаты, приложение
+		     запускается обычным .exe (F5 в Rider / dotnet run) -->
+		<WindowsPackageType>None</WindowsPackageType>
+	</PropertyGroup>
+
+	<ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <ProjectReference Include="..\Kittens.Core\Kittens.Core.csproj" />
+</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="Resources\Images\cardattack.png" />
+	  <MauiImage Include="Resources\Images\cardattack.png" />
+	  <None Remove="Resources\Images\cardbeard.png" />
+	  <MauiImage Include="Resources\Images\cardbeard.png" />
+	  <None Remove="Resources\Images\carddefuse.png" />
+	  <MauiImage Include="Resources\Images\carddefuse.png" />
+	  <None Remove="Resources\Images\cardfavor.png" />
+	  <MauiImage Include="Resources\Images\cardfavor.png" />
+	  <None Remove="Resources\Images\cardkitten.png" />
+	  <MauiImage Include="Resources\Images\cardkitten.png" />
+	  <None Remove="Resources\Images\cardmelon.png" />
+	  <MauiImage Include="Resources\Images\cardmelon.png" />
+	  <None Remove="Resources\Images\cardnope.png" />
+	  <MauiImage Include="Resources\Images\cardnope.png" />
+	  <None Remove="Resources\Images\cardpotato.png" />
+	  <MauiImage Include="Resources\Images\cardpotato.png" />
+	  <None Remove="Resources\Images\cardrainbow.png" />
+	  <MauiImage Include="Resources\Images\cardrainbow.png" />
+	  <None Remove="Resources\Images\cardsee.png" />
+	  <MauiImage Include="Resources\Images\cardsee.png" />
+	  <None Remove="Resources\Images\cardshuffle.png" />
+	  <MauiImage Include="Resources\Images\cardshuffle.png" />
+	  <None Remove="Resources\Images\cardskip.png" />
+	  <MauiImage Include="Resources\Images\cardskip.png" />
+	  <None Remove="Resources\Images\cardtaco.png" />
+	  <MauiImage Include="Resources\Images\cardtaco.png" />
+	</ItemGroup>
+
+</Project>

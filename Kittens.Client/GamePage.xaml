@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Kittens.Client"
+             x:Class="Kittens.Client.GamePage"
+             x:Name="ThisPage"
+             Title="Игровой стол"
+             BackgroundColor="#1B1B2F">
+    <ContentPage.Resources>
+        <local:CardColorConverter x:Key="CardColor"/>
+        <local:BoolToBorderColorConverter x:Key="BoolToBorder"/>
+        <local:BoolToScaleConverter x:Key="BoolToScale"/>
+    </ContentPage.Resources>
+
+    <!-- Внешний Grid: контент + оверлеи поверх него в одной ячейке -->
+    <Grid>
+
+        <!-- ===== Основной контент стола ===== -->
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Padding="10" RowSpacing="8">
+
+            <!-- Row 0: список игроков (ходящий подсвечен золотой рамкой) -->
+            <Frame Grid.Row="0" BackgroundColor="#252542" CornerRadius="10"
+                   Padding="10" HasShadow="False">
+                <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Players, Source={x:Reference ThisPage}}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="local:PlayerRow">
+                            <Frame Padding="8,4" CornerRadius="8" HasShadow="False"
+                                   BackgroundColor="#1B1B2F"
+                                   BorderColor="{Binding IsCurrent, Converter={StaticResource BoolToBorder}}">
+                                <Label Text="{Binding Display}" FontSize="15" TextColor="#F5F5F5"/>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </Frame>
+
+            <!-- Row 1: полоса-подсказка -->
+            <Frame Grid.Row="1" BackgroundColor="#2E3A5C" CornerRadius="10"
+                   Padding="10" HasShadow="False">
+                <Label x:Name="HintLabel" FontSize="14" TextColor="#FFD700"
+                       Text="Подключение к игре..."/>
+            </Frame>
+
+            <!-- Row 2: центр стола -->
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,260" ColumnSpacing="10">
+
+                <!-- Слева: чей ход, колода, кнопка "Взять карту" -->
+                <VerticalStackLayout Spacing="10" WidthRequest="170">
+                    <Label x:Name="TurnLabel" Text="Ход: ..." FontSize="15"
+                           FontAttributes="Bold" TextColor="#FFA600"
+                           HorizontalTextAlignment="Center"/>
+
+                    <Frame BackgroundColor="#3A5A78" CornerRadius="10" Padding="10" HasShadow="False">
+                        <VerticalStackLayout>
+                            <Label Text="🐾" FontSize="34" HorizontalOptions="Center"/>
+                            <Label x:Name="DeckCountLabel" Text="Колода: 0"
+                                   TextColor="White" FontSize="13" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <Button x:Name="DrawButton" Text="Взять карту"
+                            BackgroundColor="#FF6B6B" TextColor="White"
+                            Clicked="OnDrawClicked"/>
+                </VerticalStackLayout>
+
+                <!-- Центр: "зелёный стол" — видно, кто и что сыграл.
+                     Сыгранная карта появляется здесь с анимацией -->
+                <Frame Grid.Column="1" BackgroundColor="#22402E" CornerRadius="12"
+                       Padding="14" HasShadow="False">
+                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                        <Label Text="СТОЛ" TextColor="#7FBF8E" FontSize="13"
+                               FontAttributes="Bold" HorizontalOptions="Center"/>
+                        <Label x:Name="PlayedByLabel" Text="Пока никто не сыграл карту"
+                               TextColor="White" FontSize="14" HorizontalOptions="Center"/>
+                        <!-- Только высота: ширину MAUI считает сам по пропорциям,
+                             так картинка гарантированно видна целиком -->
+                        <Image x:Name="PlayedCardImage" HeightRequest="170"
+                               Aspect="AspectFit" IsVisible="False" HorizontalOptions="Center"/>
+                        <Label x:Name="PlayedCardName" Text="" TextColor="#FFD700"
+                               FontSize="14" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Справа: журнал событий (текстовая история партии) -->
+                <Frame Grid.Column="2" BackgroundColor="#252542" CornerRadius="10"
+                       Padding="10" HasShadow="False">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="ЖУРНАЛ" TextColor="#AAAAAA" FontSize="12"
+                               FontAttributes="Bold"/>
+                        <CollectionView x:Name="LogView">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding}" FontSize="12" TextColor="#F5F5F5"/>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Frame>
+            </Grid>
+
+            <!-- Row 3: рука игрока (горизонтальный список карточек с картинками) -->
+            <CollectionView x:Name="HandView" Grid.Row="3" HeightRequest="175"
+                            SelectionMode="Single"
+                            SelectionChanged="OnHandSelectionChanged">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="local:CardRow">
+                        <!-- Карточка: картинка + золотая рамка и увеличение, когда выбрана.-->
+                        <Frame WidthRequest="110" HeightRequest="165" Padding="0"
+                               CornerRadius="10" HasShadow="False" IsClippedToBounds="True"
+                               BorderColor="{Binding IsSelected, Converter={StaticResource BoolToBorder}}"
+                               Scale="{Binding IsSelected, Converter={StaticResource BoolToScale}}">
+                            <Image Source="{Binding ImageName}" Aspect="AspectFill"/>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Row 4: кнопки действий -->
+            <HorizontalStackLayout Grid.Row="4" Spacing="10" HorizontalOptions="Center">
+                <Button x:Name="PlayButton" Text="Сыграть карту"
+                        BackgroundColor="#2E8B57" TextColor="White"
+                        Clicked="OnPlayClicked"/>
+                <Button x:Name="PairButton" Text="Пара кошкокарт"
+                        BackgroundColor="#7A5195" TextColor="White"
+                        Clicked="OnPairClicked"/>
+                <Button x:Name="NopeButton" Text="НЕТЬ!" IsVisible="False"
+                        BackgroundColor="#B03A5B" TextColor="White" FontAttributes="Bold"
+                        Clicked="OnNopeClicked"/>
+            </HorizontalStackLayout>
+        </Grid>
+
+        <!-- ===== Оверлеи для анимаций (поверх контента) ===== -->
+
+        <!-- Хост для "летящей карты" из колоды в руку -->
+        <AbsoluteLayout x:Name="OverlayHost" IsClippedToBounds="True" InputTransparent="True"/>
+
+        <!-- Анимация взрыва -->
+        <Label x:Name="ExplosionLabel" Text="💥" FontSize="90" IsVisible="False"
+               HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True"/>
+
+        <!-- Панель победы -->
+        <Frame x:Name="WinPanel" IsVisible="False" BackgroundColor="#252542"
+               CornerRadius="16" Padding="30" WidthRequest="360" HasShadow="True"
+               HorizontalOptions="Center" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="🏆" FontSize="60" HorizontalOptions="Center"/>
+                <Label x:Name="WinLabel" Text="" FontSize="22" FontAttributes="Bold"
+                       TextColor="#FFA600" HorizontalTextAlignment="Center"/>
+                <Button Text="Выйти в меню" BackgroundColor="#FF6B6B" TextColor="White"
+                        Clicked="OnExitClicked"/>
+            </VerticalStackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>
